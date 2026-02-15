@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Bot Dashboard</title>
+</head>
+<body>
+    <h1>Bot Dashboard</h1>
+    <div id="messages" style="white-space: pre-line; border:1px solid #ccc; padding:10px; width:500px; height:300px; overflow:auto;"></div>
+
+    <h2>Send Message</h2>
+    <input id="channel" placeholder="Channel ID" />
+    <input id="content" placeholder="Message" />
+    <button onclick="sendMessage()">Send</button>
+
+    <script>
+        const API_URL = "https://abcd1234.ngrok.io"; // ngrok URL
+
+        async function fetchMessages() {
+            const res = await fetch(`${API_URL}/messages`);
+            const data = await res.json();
+            document.getElementById('messages').innerText = data.map(m => `${m.channel}: ${m.content}`).join("\n");
+        }
+
+        async function sendMessage() {
+            const channel = document.getElementById('channel').value;
+            const content = document.getElementById('content').value;
+            await fetch(`${API_URL}/send`, {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({channel_id: parseInt(channel), content})
+            });
+            fetchMessages();
+        }
+
+        setInterval(fetchMessages, 2000);
+        fetchMessages();
+    </script>
+</body>
+</html>
